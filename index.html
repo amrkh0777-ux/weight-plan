@@ -123,6 +123,7 @@ body>h1{background:none;-webkit-background-clip:border-box;background-clip:borde
 body>#head,section>h2,section>.mut{color:#1d2330}
 body[data-sky=night]>h1,body[data-sky=night]>#head,body[data-sky=night] section>h2,body[data-sky=night] section>.mut,body[data-sky=night] .count{color:#fff}
 .goals{background:var(--card);border-radius:24px;padding:12px}
+#chat input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:12px;border:1px solid #ddd;font:inherit}#msgs div{white-space:pre-wrap;padding:8px 12px;border-radius:14px;margin:6px 0;background:#f1f3f5;color:#1d2330}#msgs div.me{background:#d3f9d8}nav button{min-width:0;flex:1}
 </style>
 </head>
 <body>
@@ -241,9 +242,13 @@ body[data-sky=night]>h1,body[data-sky=night]>#head,body[data-sky=night] section>
   <div class="card mut" id="sync">جاري التحميل…</div>
 </section>
 
+<section id="chat"><h2>💬 اسأل عن أي حاجة</h2>
+<div class="card"><b>دور على منتج</b><input id="prod" placeholder="مثلاً: زبدة فول سوداني امتنان"><button id="pask">هيفيدني؟</button> <button id="pgoogle">سعره على جوجل</button></div>
+<div class="card"><div id="msgs"></div><input id="msg" placeholder="اكتب سؤالك"><button id="send">ابعت</button></div>
+<div class="card" id="keybox"><b>مفتاح Gemini المجاني</b><div class="mut">اعمله من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> والصقه هنا. بيتحفظ على موبايلك بس. اللي تكتبه في الشات بيروح لجوجل، وفي الخطة المجانية ممكن تستخدمه لتحسين خدماتها.</div><input id="gkey" type="password" placeholder="الصق المفتاح" autocomplete="off"><button id="ksave">احفظ</button> <button id="kdel">امسح المفتاح</button><div class="mut" id="kstate"></div></div></section>
 <nav>
   <button data-i="🍽️" data-t="today" class="on">النهارده</button><button data-i="🛒" data-t="shop">المشتريات</button><button data-i="🎲" data-t="sugg">اقتراحات</button><button data-i="📈" data-t="track">الوزن</button><button data-i="⚙️" data-t="info">إرشادات</button>
-</nav>
+<button data-t="chat"><span>💬</span>اسأل</button></nav>
 
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -418,3 +423,44 @@ cloud().catch(function(){$('sync').textContent='تعذر الاتصال، الب
 </script>
 </body>
 </html>
+
+<script>
+(function(){
+var api='https://generativelanguage.googleapis.com/v1beta/',hist=[],busy=false;
+function el(i){return document.getElementById(i)}
+function key(){try{return localStorage.getItem('gkey')||''}catch(e){return ''}}
+function state(){el('kstate').textContent=key()?'المفتاح محفوظ ✓':'مفيش مفتاح لسه.'}
+function add(t,me){var d=document.createElement('div');if(me)d.className='me';d.textContent=t;el('msgs').appendChild(d);d.scrollIntoView({block:'nearest'});return d}
+async function call(path,body){var r=await fetch(api+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':key(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});var j=await r.json();if(!r.ok){var e=new Error((j.error&&j.error.message)||r.status);e.status=r.status;throw e}return j}
+async function models(){var j=await call('models?pageSize=200');var m=(j.models||[]).map(function(x){return x.name.replace('models/','')}).filter(function(n){return /^gemini-[0-9.]+-flash(-lite)?$/.test(n)});m.sort(function(a,b){return parseFloat(b.slice(7))-parseFloat(a.slice(7))||a.length-b.length});return m}
+async function ask(text){
+  if(busy||!text)return;
+  if(!key()){add('حط مفتاح Gemini الأول من الخانة اللي تحت.');return}
+  busy=true;add(text,true);var w=add('...');
+  hist.push({role:'user',parts:[{text:text}]});if(hist.length>12)hist=hist.slice(-11);
+  var sys={parts:[{text:'انت مساعد تغذية بالمصري لشخص بيزود وزنه (الهدف 60 كجم)، شهيته ضعيفة وأكله مصري بسيط ورخيص. رد باختصار. لما يسأل عن منتج قول العبوة والسعر في مصر والسعرات والبروتين لكل 100 جم وهل ينفع. لو الرقم تقديري أو مش متأكد منه قول كده بصراحة. انت مش دكتور.'}]};
+  try{
+    var m=await models();if(!m.length)throw new Error('مفيش موديل متاح للمفتاح ده');
+    var tries=[];if(m.indexOf('gemini-2.5-flash')>-1)tries.push(['gemini-2.5-flash',true]);m.slice(0,3).forEach(function(n){tries.push([n,false])});
+    var out,live,last;
+    for(var i=0;i<tries.length&&!out;i++){
+      try{var body={systemInstruction:sys,contents:hist};if(tries[i][1])body.tools=[{google_search:{}}];
+        var j=await call('models/'+tries[i][0]+':generateContent',body),c=j.candidates&&j.candidates[0];
+        out=((c&&c.content&&c.content.parts)||[]).map(function(p){return p.text||''}).join('');live=!!(c&&c.groundingMetadata&&c.groundingMetadata.groundingChunks)}
+      catch(e){last=e}
+    }
+    if(!out)throw last||new Error('مفيش رد');
+    hist.push({role:'model',parts:[{text:out}]});
+    w.textContent=out+(live?'\n\n🔎 بحث في جوجل':'\n\n⚠️ من غير بحث مباشر، الأسعار تقديرية.');
+  }catch(e){hist.pop();w.textContent=e.status==429?'خلصت الحصة المجانية دلوقتي، جرب بعدين.':'حصلت مشكلة: '+e.message}
+  busy=false;
+}
+el('ksave').onclick=function(){var v=el('gkey').value.trim();if(v){localStorage.setItem('gkey',v);el('gkey').value=''}state()};
+el('kdel').onclick=function(){localStorage.removeItem('gkey');state()};
+el('send').onclick=function(){var t=el('msg').value.trim();if(!busy){el('msg').value='';ask(t)}};
+el('msg').onkeydown=function(e){if(e.key=='Enter')el('send').onclick()};
+el('pask').onclick=function(){var p=el('prod').value.trim();if(p)ask('المنتج: '+p+'. ابدأ الرد بسطر واضح: ✅ هيفيدك، أو ⚠️ بكمية قليلة، أو ❌ مش هيفيدك، وبعده السبب في سطرين من ناحية السعرات والبروتين والسعر وشهيتي الضعيفة. وبعدين العبوة والسعر في مصر والقيم لكل 100 جم، وإزاي ومتى آكله. ولو ما تعرفش المنتج قول كده.')};
+el('pgoogle').onclick=function(){var p=el('prod').value.trim();if(p)window.open('https://www.google.com/search?q='+encodeURIComponent('سعر '+p+' في مصر'),'_blank','noopener')};
+state();
+})();
+</script>
