@@ -395,6 +395,9 @@ $('ics').onclick=function(){var btn=this,t=meals(phase().p).map(function(m){retu
   Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){btn.textContent='اتنسخت'},function(){btn.textContent='النسخ مش متاح، اكتب المواعيد من فوق'})};
 render();renderTrack();
 
+if(!window.claude&&window.fetch&&window.location&&/^http/.test(location.protocol))fetch('prices.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.p)return;
+  items.forEach(function(it){var x=d.p[it[0]];if(typeof x=='number'&&x>0)it[2]=x});priceDate=String(d.date||priceDate);renderShop()}).catch(function(){});
+
 async function cloud(){
   if(!window.claude||!claude.use){$('sync').textContent='بياناتك محفوظة على الجهاز ده بس.';store.set('start',start);return}
   var db=await claude.use('db'),user=await claude.use('user');
