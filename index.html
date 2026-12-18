@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خطة الوزن</title>
+<meta name="claude:search" content="Arabic mobile meal planner and weight tracker. Check off daily meals, see a weekly grocery list with editable prices, get snack suggestions and log weight on a chart.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2320;--mut:#6b736e;--acc:#1f7a5a;--line:#e4e0d6;--warn:#a4461f}
+@media (prefers-color-scheme:dark){:root{--bg:#121513;--card:#1b201d;--ink:#eef1ee;--mut:#9aa39d;--acc:#4cc295;--line:#2c332f;--warn:#f0966b}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:14px 14px 90px;max-width:560px;margin-inline:auto;line-height:1.7}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:18px 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin-top:3px;accent-color:var(--acc);flex:none}
+.done .txt{opacity:.5;text-decoration:line-through}
+.time{font-weight:700;color:var(--acc)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+input[type=number]{width:100%}
+button.main{background:var(--acc);color:var(--bg);border:0;font-weight:700;width:100%;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;font-size:13px;padding:8px 2px}
+nav button.on{color:var(--acc);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.warn{border-color:var(--warn)}.warn b{color:var(--warn)}
+section{display:none}section.on{display:block}
+svg{width:100%;height:150px}
+
+:root{--bg:#fff7ed;--card:#ffffff;--ink:#2a1e17;--mut:#86746a;--acc:#e8590c;--acc2:#f59f00;--line:#f3e3d3}
+@media (prefers-color-scheme:dark){:root{--bg:#17110e;--card:#231a15;--ink:#fbeee4;--mut:#b39f92;--acc:#ff8a3d;--acc2:#ffc247;--line:#3a2b22}}
+.card{border-radius:22px;box-shadow:0 6px 20px rgba(140,70,20,.08)}
+.hero{background:linear-gradient(135deg,#e8590c,#c2255c);color:#fff;border:0;text-align:center;padding:16px}
+.hero svg{width:190px;height:190px;display:block;margin:auto}
+.hero circle{fill:none;stroke-width:16}
+#ring{stroke:#ffe066;stroke-linecap:round;stroke-dasharray:502;transition:stroke-dashoffset .9s cubic-bezier(.3,1.3,.5,1);transform:rotate(-90deg);transform-origin:center}
+.hero text{fill:#fff;text-anchor:middle;font-weight:800}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.chips span{background:rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font-size:13px}
+.road{position:relative;height:14px;background:var(--line);border-radius:9px;margin:30px 14px 6px}
+.road i{position:absolute;inset-block:0;right:0;background:linear-gradient(to left,var(--acc2),var(--acc));border-radius:9px;transition:width 1s}
+.road b{position:absolute;top:-27px;font-size:24px;transform:translateX(50%);transition:right 1s}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+#meals .card{cursor:pointer;border-inline-start:6px solid var(--acc2);transition:transform .15s,opacity .3s;align-items:center}
+#meals .card:active{transform:scale(.97)}
+#meals .done{border-inline-start-color:#2f9e44}
+.ico{font-size:30px;width:52px;height:52px;border-radius:18px;background:var(--line);display:grid;place-items:center;flex:none}
+#meals .txt{flex:1}
+#meals input{width:28px;height:28px;border-radius:50%}
+button{transition:transform .15s}button:active{transform:scale(.95)}
+button.main{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:16px;padding:12px}
+nav button{background:transparent}nav button::before{content:attr(data-i);display:block;font-size:22px;line-height:1.3}
+nav button.on{background:var(--line);border-radius:14px}
+section.on{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.confetti{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{background:var(--bg) radial-gradient(circle at 10% 20%,rgba(245,159,0,.16) 0 70px,transparent 71px),radial-gradient(circle at 95% 55%,rgba(232,89,12,.12) 0 110px,transparent 111px),radial-gradient(circle at 20% 90%,rgba(47,158,68,.12) 0 90px,transparent 91px);background-attachment:fixed}
+h1{font-size:28px;font-weight:900;background:linear-gradient(90deg,#e8590c,#c2255c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scene{position:relative;border-radius:32px 32px 46px 46px;overflow:hidden;box-shadow:0 14px 30px rgba(140,70,20,.25);cursor:pointer}
+.scene svg{width:100%;height:auto;display:block}
+#ring{stroke-dasharray:251;transition:stroke-dashoffset .9s cubic-bezier(.3,1.3,.5,1);transform:rotate(-90deg);transform-origin:50px 50px}
+#fatg{transition:transform .8s cubic-bezier(.3,1.8,.5,1)}
+.bubble{position:absolute;left:10px;top:96px;max-width:118px;background:#fff;color:#2a1e17;border-radius:18px 18px 18px 4px;padding:6px 10px;font-weight:700;font-size:13px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
+.jump{animation:jump .7s}@keyframes jump{35%{transform:translateY(-34px)}70%{transform:translateY(3px)}}
+.cloud{animation:drift 22s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(150px)}}
+.chips{margin:10px 0}.chips span{background:var(--card);border:2px dashed var(--acc2);color:var(--ink)}
+.map svg{width:100%;height:auto;display:block;overflow:visible}#runner{transition:all 1s}
+#meals{position:relative;padding-top:4px}
+#meals::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:40px;border-inline-start:5px dotted var(--acc2);opacity:.55}
+#meals .card{position:relative;background:transparent;border:0;box-shadow:none;padding:6px 0;margin:4px 0}
+#meals .txt{background:var(--card);border-radius:28px 12px 28px 12px;padding:10px 14px;box-shadow:0 8px 18px rgba(140,70,20,.12)}
+#meals .card:nth-child(even) .txt{border-radius:12px 28px 12px 28px;transform:rotate(.7deg)}
+#meals .card:nth-child(odd) .txt{transform:rotate(-.7deg)}
+.ico{width:78px;height:78px;border-radius:44% 56% 52% 48%/52% 46% 54% 48%;background:var(--c);box-shadow:0 6px 14px rgba(0,0,0,.15);animation:blob 6s ease-in-out infinite;z-index:1}
+.ico svg{width:58px;height:58px}@keyframes blob{50%{border-radius:56% 44% 46% 54%/46% 56% 44% 52%}}
+#meals .done .txt{background:#d3f9d8;color:#1b4332}#meals .done .ico{filter:saturate(.5)}
+#meals .done::after{content:"تمام ✓";position:absolute;inset-inline-end:14px;top:8px;border:3px solid #2f9e44;color:#2f9e44;border-radius:10px;padding:0 8px;font-weight:900;transform:rotate(-12deg);animation:stamp .35s cubic-bezier(.2,2,.5,1);background:#fff}
+@keyframes stamp{from{transform:scale(3) rotate(10deg);opacity:0}}
+html,body{overflow-x:hidden}nav{z-index:5}
+
+.scene{margin:0 -14px;border-radius:0 0 36px 36px;box-shadow:none}
+.count{position:absolute;top:14px;right:22px;left:auto;text-align:right;color:#1d2330;line-height:1.3;z-index:1}
+.count b{font-size:46px;font-weight:900;letter-spacing:-1px}.bowl{font-size:30px;margin-inline-end:6px}
+.night .count{color:#fff}
+.bubble{top:auto;bottom:16px;left:12px;max-width:108px;border-radius:18px}
+.flapL{transform-origin:140px 208px;animation:flap 2.6s ease-in-out infinite}.flapR{transform-origin:220px 208px;animation:flap 2.6s ease-in-out infinite reverse}
+@keyframes flap{50%{transform:rotate(9deg)}}
+.sign{animation:bob 3.4s ease-in-out infinite}
+#fatg{transition:transform .8s cubic-bezier(.3,1.8,.5,1)}
+.goals{margin:16px 2px 6px}.gbar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(to left,#ff922b,#f76707);transition:width .8s}
+.gdots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;text-align:center;font-size:12px;color:var(--mut)}
+.gdots button{display:block;width:100%;margin-top:4px;border:0;border-radius:99px;background:var(--line);color:var(--mut);padding:5px 0;font-size:13px;font-weight:700}
+.gdots button.ready{background:linear-gradient(135deg,#ffd43b,#ff922b);color:#3b2000;animation:pulse 1.1s infinite}
+.gdots button.got{background:#d3f9d8;color:#2b8a3e}@keyframes pulse{50%{transform:scale(1.1)}}
+#meals{background:var(--card);border-radius:28px;padding:6px 14px;box-shadow:0 8px 24px rgba(60,60,110,.10)}
+#meals::before{display:none}
+#meals .card,#meals .card:nth-child(n) .txt{transform:none;background:transparent;box-shadow:none;border-radius:0}
+#meals .card{padding:12px 0;margin:0;gap:12px;border:0;align-items:center}
+#meals .card+.card{border-top:1px solid var(--line)}
+#meals .txt{padding:0;font-size:14px;color:var(--mut)}#meals .time{color:var(--ink);font-size:16px}
+#meals .ico{width:56px;height:56px;animation:none;border-radius:20px;background:radial-gradient(circle at 32% 28%,#fff,var(--c) 75%);box-shadow:inset 0 -4px 8px rgba(0,0,0,.08),0 5px 10px rgba(0,0,0,.10)}
+#meals .ico svg{width:42px;height:42px}
+#meals input{order:3;appearance:none;width:64px;height:34px;border-radius:99px;background:var(--line);margin:0;flex:none;cursor:pointer;display:grid;place-items:center}
+#meals input::after{content:"أكلت";font-size:13px;font-weight:800;color:var(--ink)}
+#meals input:checked{background:#d3f9d8}#meals input:checked::after{content:"✓ تمام";color:#2b8a3e}
+#meals .done .txt{background:transparent;color:var(--mut)}#meals .done::after{display:none}
+.chips span{border:0;box-shadow:0 4px 12px rgba(60,60,110,.10)}
+
+html{background:#a5d8ff}
+body{background:none;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#74c0fc,#d0ebff 55%,#fff4e0)}
+body[data-sky=noon]::before{background:linear-gradient(#339af0,#a5d8ff 55%,#eef8ff)}
+body[data-sky=sunset]::before{background:linear-gradient(#845ef7,#f783ac 45%,#ffc078)}
+body[data-sky=night]::before{background:radial-gradient(circle,#fff 1px,transparent 1.6px) 0 0/90px 110px,radial-gradient(circle,#fff 1px,transparent 1.5px) 40px 60px/130px 150px,linear-gradient(#0b1030,#24275c 55%,#4c3f91)}
+html[data-night]{background:#0b1030}
+.scene{overflow:visible;box-shadow:none;border-radius:0}
+body>h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1d2330}
+body>#head,section>h2,section>.mut{color:#1d2330}
+body[data-sky=night]>h1,body[data-sky=night]>#head,body[data-sky=night] section>h2,body[data-sky=night] section>.mut,body[data-sky=night] .count{color:#fff}
+.goals{background:var(--card);border-radius:24px;padding:12px}
+</style>
+</head>
+<body>
+<h1>خطة الوزن</h1>
+<div class="mut" id="head"></div>
+
+<section id="today" class="on">
+  <div class="scene" id="scene">
+    <div class="count"><small>سعرات النهارده</small><div><span class="bowl">🥣</span><b id="cal">0</b></div><small id="calmax"></small></div>
+    <svg viewBox="0 0 360 340" id="world">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sky1" offset="0" stop-color="#a5d8ff"/><stop id="sky2" offset="1" stop-color="#eef8ff"/></linearGradient>
+        <radialGradient id="fur" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#eef1f8"/><stop offset="1" stop-color="#c3cbe0"/></radialGradient>
+        <radialGradient id="wing" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#d0d9f2"/><stop offset="1" stop-color="#8b99c4"/></radialGradient>
+        <radialGradient id="skin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffd2a8"/><stop offset="1" stop-color="#d99462"/></radialGradient>
+        <radialGradient id="hair" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6b4a36"/><stop offset="1" stop-color="#2a1a12"/></radialGradient>
+        <radialGradient id="shirt" cx=".38" cy=".25" r=".85"><stop offset="0" stop-color="#8ce99a"/><stop offset="1" stop-color="#2b8a3e"/></radialGradient>
+        <linearGradient id="pant" gradientUnits="userSpaceOnUse" x1="145" y1="0" x2="215" y2="0"><stop offset="0" stop-color="#5c7cfa"/><stop offset="1" stop-color="#364fc7"/></linearGradient>
+        <radialGradient id="drag" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#96f2d7"/><stop offset=".55" stop-color="#38d9a9"/><stop offset="1" stop-color="#0b8f6e"/></radialGradient>
+        <radialGradient id="snout" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#c3fae8"/><stop offset="1" stop-color="#3fd4a6"/></radialGradient>
+        <radialGradient id="tum" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff9db"/><stop offset="1" stop-color="#ffd43b"/></radialGradient>
+        <radialGradient id="wingd" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ffd8a8"/><stop offset="1" stop-color="#ff922b"/></radialGradient>
+        <radialGradient id="glow"><stop offset=".35" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="org" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc078"/><stop offset="1" stop-color="#f76707"/></radialGradient>
+      </defs>
+      
+      <g id="stars" fill="#fff"><circle cx="40" cy="130" r="1.6"/><circle cx="110" cy="92" r="1.2"/><circle cx="240" cy="40" r="1.8"/><circle cx="300" cy="170" r="1.1"/><circle cx="60" cy="200" r="1.3"/><circle cx="330" cy="90" r="1.5"/></g>
+      <circle id="sun" cx="48" cy="52" r="24" fill="#ffd43b"/><circle id="bite" cx="60" cy="44" r="20" fill="#24275c" opacity="0"/>
+      <g class="cloud" fill="#fff" opacity=".75"><ellipse cx="60" cy="150" rx="46" ry="17"/><ellipse cx="80" cy="138" rx="24" ry="20"/><ellipse cx="190" cy="100" rx="30" ry="11"/></g>
+      <g id="hero" class="bob">
+        <circle cx="180" cy="200" r="130" fill="url(#glow)"/>
+        <ellipse cx="180" cy="310" rx="82" ry="11" fill="#1b2a1b" opacity=".18"/>
+        <path d="M208 270q70 34 92-14q-4 52-62 50q-30-2-46-14z" fill="url(#drag)"/>
+        <path d="M292 262l22-24l2 32z" fill="url(#org)"/>
+        <g class="flapL"><path d="M140 208q-44-52-92-36q20 8 18 26q20-4 24 18q22-8 30 14z" fill="url(#wingd)" stroke="#e8590c" stroke-width="3" stroke-linejoin="round"/></g>
+        <g class="flapR"><path d="M220 208q44-52 92-36q-20 8-18 26q-20-4-24 18q-22-8-30 14z" fill="url(#wingd)" stroke="#e8590c" stroke-width="3" stroke-linejoin="round"/></g>
+        <g id="fatg"><ellipse cx="148" cy="297" rx="24" ry="14" fill="url(#drag)"/><ellipse cx="212" cy="297" rx="24" ry="14" fill="url(#drag)"/>
+        <path d="M134 303v5m12-4v6m12-7v5M202 303v5m12-4v6m12-7v5" stroke="#fff4e6" stroke-width="5" stroke-linecap="round"/>
+        <ellipse id="belly" cx="180" cy="244" rx="48" ry="54" fill="url(#drag)"/>
+        <ellipse cx="180" cy="254" rx="30" ry="38" fill="url(#tum)"/>
+        <path d="M157 240h46M153 256h54M158 272h44" stroke="#f0b429" stroke-width="2.5" opacity=".55" stroke-linecap="round"/>
+        <path d="M149 225q-18 16 2 28M211 225q18 16-2 28" stroke="url(#drag)" stroke-width="17" fill="none" stroke-linecap="round"/></g>
+        <path d="M134 108q-18-24-6-46q10 24 34 30zM226 108q18-24 6-46q-10 24-34 30z" fill="url(#tum)"/>
+        <path d="M168 92l12-22l12 22z" fill="url(#org)"/>
+        <ellipse cx="116" cy="140" rx="20" ry="12" fill="url(#drag)" transform="rotate(-25 116 140)"/><ellipse cx="244" cy="140" rx="20" ry="12" fill="url(#drag)" transform="rotate(25 244 140)"/>
+        <ellipse cx="180" cy="150" rx="68" ry="62" fill="url(#drag)"/>
+        <ellipse cx="180" cy="182" rx="46" ry="30" fill="url(#snout)"/>
+        <ellipse cx="152" cy="140" rx="14" ry="17" fill="#fff"/><ellipse cx="208" cy="140" rx="14" ry="17" fill="#fff"/>
+        <ellipse cx="154" cy="142" rx="9" ry="12" fill="#1f1a2e"/><ellipse cx="206" cy="142" rx="9" ry="12" fill="#1f1a2e"/>
+        <circle cx="158" cy="137" r="4" fill="#fff"/><circle cx="210" cy="137" r="4" fill="#fff"/>
+        <ellipse cx="168" cy="171" rx="3.5" ry="5" fill="#0d0d14"/><ellipse cx="192" cy="171" rx="3.5" ry="5" fill="#0d0d14"/>
+        <ellipse id="cheekL" cx="130" cy="170" rx="12" ry="8" fill="#ff6b6b" opacity=".45"/><ellipse id="cheekR" cx="230" cy="170" rx="12" ry="8" fill="#ff6b6b" opacity=".45"/>
+        <path id="mouth" d="M164 190q16 10 32 0" stroke="#14452f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="sign">
+        <rect x="316" y="236" width="5" height="62" rx="2" fill="#adb5bd"/>
+        <circle cx="318" cy="222" r="30" fill="#4dabf7" stroke="#d0ebff" stroke-width="6"/>
+        <text x="318" y="219" text-anchor="middle" font-size="17">🍽️</text><text id="signt" x="318" y="237" text-anchor="middle" font-size="11" font-weight="800" fill="#fff"></text>
+      </g>
+      <circle id="ring" r="0"/>
+    </svg>
+    <div class="bubble" id="prog"></div>
+  </div>
+  <div class="goals"><div class="gbar"><i id="gfill"></i></div><div class="gdots" id="gdots"></div><div class="mut" id="stars-total"></div></div>
+  <div class="chips"><span id="streak"></span><span id="count"></span></div>
+  <div class="card map"><b>🗺️ خريطة رحلتك</b>
+    <svg viewBox="0 0 320 130" id="map">
+      <path id="trail" d="M300 105 C250 135 240 40 185 62 S110 130 80 80 S45 30 24 34" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M300 105 C250 135 240 40 185 62 S110 130 80 80 S45 30 24 34" fill="none" stroke="var(--acc2)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+      <g id="stops"></g><text id="runner" font-size="24" text-anchor="middle">🏃</text>
+    </svg>
+    <div class="mut" id="left"></div></div>
+  <div class="card" id="next"></div>
+  <div id="meals"></div>
+  <button class="main" id="ics">انسخ مواعيد الوجبات (للمنبه)</button>
+</section>
+
+<section id="shop">
+  <h2>مشتريات الأسبوع</h2>
+  <div class="mut" id="pdate"></div>
+  <div class="mut">الأسعار تقديرية. غيّر أي سعر والإجمالي يتحسب لوحده.</div>
+  <div class="card"><table id="list"></table></div>
+  <div class="card" id="total"></div>
+</section>
+
+<section id="sugg">
+  <h2>لو نفسك مقفولة أو مش عاجبك الأكل</h2>
+  <div class="card" id="alt"></div>
+  <button class="main" id="sug">اقترح عليّا حاجة آكلها دلوقتي</button>
+  <div class="card" id="sugout" hidden></div>
+</section>
+
+<section id="track">
+  <h2>وزن الأسبوع</h2>
+  <div class="mut">يوم الجمعة الصبح، بعد الحمام وقبل الفطار.</div>
+  <div class="card">
+    <input type="number" id="kg" step="0.1" min="30" max="150" placeholder="الوزن بالكيلو">
+    <button class="main" id="save">سجّل الوزن</button>
+  </div>
+  <div class="card" id="advice"></div>
+  <div class="card"><svg id="chart" viewBox="0 0 300 150"></svg><table id="log"></table></div>
+</section>
+
+<section id="info">
+  <h2>الإعدادات</h2>
+  <div class="card">
+    تاريخ بداية الخطة<br><input type="date" id="start">
+    <div class="mut">المرحلة بتتغير لوحدها: أسبوع 1–2، ثم 3–4، ثم من 5.</div>
+  </div>
+  <div class="card"><label class="row"><input type="checkbox" id="fast"><span><b>وضع أسرع</b> (نص لـ0.75 كجم في الأسبوع)<br><span class="mut" id="fastnote"></span></span></label></div>
+  <div class="card warn"><b>الدكتور أولاً.</b> لو وزنك قليل جداً بالنسبة لطولك دي نحافة محتاجة متابعة. اكشف عند دكتور باطنة في أول أسبوع.<br>
+  التحاليل: صورة دم، مخزون حديد، TSH، سكر تراكمي، حساسية القمح، كبد وكلى، صوديوم وبوتاسيوم وفوسفور وماغنسيوم، فيتامين د وB12، جرثومة المعدة.</div>
+  <div class="card warn"><b>روح الطوارئ</b> لو ظهر تورم في رجلك، خفقان، ضيق نفس، ضعف شديد، أو لخبطة.</div>
+  <div class="card">
+  • اشرب بعد الأكل بنص ساعة، مش قبله.<br>• ما تستناش الجوع، امشي على الساعة.<br>• لو شبعت وقّف وكمّل بعد ساعة.<br>• نام 7–8 ساعات.<br>• قلل الجري الطويل مؤقتاً.</div>
+  <div class="card mut" id="sync">جاري التحميل…</div>
+</section>
+
+<nav>
+  <button data-i="🍽️" data-t="today" class="on">النهارده</button><button data-i="🛒" data-t="shop">المشتريات</button><button data-i="🎲" data-t="sugg">اقتراحات</button><button data-i="📈" data-t="track">الوزن</button><button data-i="⚙️" data-t="info">إرشادات</button>
+</nav>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var mem={};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},
+set:function(k,v){this.cache(k,v);dirty[k]=1;push(k,v)},
+cache:function(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var mine=null,queue={},dirty={};
+function push(k,v){if(!mine)return;queue[k]=(queue[k]||Promise.resolve()).then(function(){return mine.doc(k).set({v:v})}).catch(function(){$('sync').textContent='الحفظ على النت فشل، البيانات محفوظة على الموبايل.'})}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+var today=iso(new Date());
+var start=store.get('start',today);
+function phase(){var days=Math.floor((new Date(today)-new Date(start))/864e5);var w=Math.max(1,Math.floor(days/7)+1);return {w:w,p:w<=2?1:w<=4?2:3}}
+var kcal={1:2200,2:2700,3:3000};
+function fastOn(){return phase().p>1&&store.get('fast',false)}
+
+function meals(p){
+  var m=[['06:15','الفطار','شاي بلبن + قطعة فيش'],
+  ['11:00','في الشغل','رغيف فول بالبيض + نص بطاطس بالبيض + معلقة طحينة'],
+  ['17:30','أكل البيت','وجبة البيت (زوّد رز أو عيش) + '+(p==1?'بيضة':'2 بيض')],
+  ['19:45','وجبة خفيفة',p==1?'نص ساندوتش حلاوة':'ساندوتش حلاوة + علبة زبادي']];
+  if(p==3)m.push(['21:00','ساندوتش','ساندوتش جبنة صغير']);
+  m.push(['22:30','قبل النوم',p==1?'زبادي + 4 بلحات + 20 جم شيكولاتة':'زبادي + 6 بلحات + معلقة زبدة فول سوداني + 40 جم شيكولاتة']);
+  if(p>1&&fastOn())m.push(['20:45','مشروب الوضع الأسرع','كوباية لبن بالشيكولاتة + معلقة زبدة فول سوداني + 4 بلحات']);
+  return m.sort(function(a,b){return a[0]<b[0]?-1:1});
+}
+/* extra weekly quantity in fast mode */
+var extra={'لبن':2,'زبدة فول سوداني':1.1,'بلح':2.8,'شيكولاتة':3.5};
+function qty(it,p){return Math.round((it[3][p-1]+(fastOn()?extra[it[0]]||0:0))*10)/10}
+/* [name, unit, price per unit, weekly qty for phase 1,2,3] */
+var items=[['بيض','بيضة',5,[7,14,14]],['زبادي','علبة',7,[7,14,14]],['حلاوة طحينية','100 جم',19.6,[2.1,4.2,4.2]],['بلح','100 جم',5,[3,4.5,4.5]],['شيكولاتة','40 جم',27,[3.5,7,7]],['زبدة فول سوداني','100 جم',40,[0,1.1,1.1]],['طحينة','100 جم',24.4,[1,1,1]],['عيش للساندوتشات','رغيف',2,[2,4,8]],['جبنة','100 جم',10.8,[0,0,2]],['لبن','لتر',57,[0,0,0]]];
+
+var icons={'06:15':'☕','11:00':'🥙','17:30':'🍛','19:45':'🍫','20:45':'🥤','21:00':'🧀','22:30':'🌙'};
+function cal(t,p){return {'06:15':300,'11:00':700,'17:30':p==1?650:700,'19:45':p==1?220:500,'20:45':450,'21:00':300,'22:30':p==1?330:500}[t]}
+var art={
+'06:15':['#ffe8cc','<path d="M14 26h30v10a15 15 0 0 1-30 0z" fill="#fff" stroke="#8a4b2a" stroke-width="3"/><path d="M44 30c12-2 10 14-2 12" fill="none" stroke="#8a4b2a" stroke-width="3"/><ellipse cx="29" cy="27" rx="13" ry="4" fill="#c68a5b"/><path d="M22 18q-5-6 1-12M33 18q-5-6 1-12" fill="none" stroke="#c68a5b" stroke-width="3" stroke-linecap="round"/>'],
+'11:00':['#d8f5a2','<path d="M6 34a23 19 0 0 1 46 0z" fill="#e8b05c" stroke="#9c6420" stroke-width="3"/><path d="M9 34h40q-4 16-20 16T9 34z" fill="#f7d08a" stroke="#9c6420" stroke-width="3"/><circle cx="19" cy="34" r="5" fill="#8d5524"/><circle cx="30" cy="33" r="6" fill="#fff"/><circle cx="30" cy="33" r="3" fill="#fab005"/><circle cx="41" cy="35" r="5" fill="#2f9e44"/>'],
+'17:30':['#ffd8a8','<ellipse cx="29" cy="38" rx="26" ry="13" fill="#fff" stroke="#c2255c" stroke-width="3"/><path d="M10 36q4-20 20-18t18 18q-18 10-38 0z" fill="#fff3bf" stroke="#d9a400" stroke-width="2"/><path d="M26 24q14-6 18 8q-8 8-16 2z" fill="#b5651d"/><circle cx="18" cy="31" r="4" fill="#e03131"/>'],
+'19:45':['#eebefa','<path d="M9 20l32-6 9 24-33 8z" fill="#f3d9a4" stroke="#8a6d3b" stroke-width="3"/><path d="M17 46l33-8v8l-32 8z" fill="#d9b878" stroke="#8a6d3b" stroke-width="3"/><circle cx="24" cy="28" r="2.5" fill="#8a6d3b"/><circle cx="36" cy="33" r="2.5" fill="#2f9e44"/>'],
+'20:45':['#c5f6fa','<path d="M16 18h26l-4 34H20z" fill="#a9714b" stroke="#5c3a21" stroke-width="3"/><path d="M15 18q3-10 14-9t14 9z" fill="#fff" stroke="#5c3a21" stroke-width="3"/><path d="M32 16l8-12" stroke="#e03131" stroke-width="4" stroke-linecap="round"/>'],
+'21:00':['#ffec99','<path d="M7 36l38-22 7 14v18H7z" fill="#ffd43b" stroke="#a87900" stroke-width="3"/><path d="M7 36h45" stroke="#a87900" stroke-width="3"/><circle cx="18" cy="42" r="3" fill="#a87900"/><circle cx="36" cy="41" r="4" fill="#a87900"/>'],
+'22:30':['#bac8ff','<path d="M14 26h28l-4 26H18z" fill="#fff" stroke="#3b5bdb" stroke-width="3"/><path d="M14 26q14-9 28 0" fill="#d0ebff" stroke="#3b5bdb" stroke-width="3"/><path d="M47 6a11 11 0 1 0 6 17a9 9 0 0 1-6-17z" fill="#ffd43b"/>']};
+function mealArt(t){var x=art[t];return '<span class="ico" style="--c:'+x[0]+'"><svg viewBox="0 0 58 58">'+x[1]+'</svg></span>'}
+function set(id,k,v){var e=$(id);if(e&&e.setAttribute)e.setAttribute(k,v)}
+function sky(){var h=new Date().getHours();if(document.body&&document.body.setAttribute)document.body.setAttribute('data-sky',h<5||h>=19?'night':h<11?'morning':h<16?'noon':'sunset');var c=h<5||h>=19?['#1b1f4b','#5f3dc4','#fff3bf',.95]:h<11?['#a5d8ff','#eef8ff','#ffd43b',0]:h<16?['#339af0','#d0ebff','#ffe066',0]:['#f06595','#ffc078','#ff922b',0];
+  set('sky1','stop-color',c[0]);set('sky2','stop-color',c[1]);set('sun','fill',c[2]);set('stars','opacity',c[3]);set('bite','opacity',c[3]?1:0)}
+function mascot(frac){var log=store.get('log',[]),kg=log.length?log[log.length-1].kg:50;
+  var fat=Math.max(0,Math.min(1,(kg-50)/10)),k=.82+fat*.55+frac*.08;
+  set('fatg','transform','translate(180 0) scale('+k.toFixed(3)+' 1) translate(-180 0)');
+  set('mouth','d',frac>=1?'M160 188q20 26 40 0z':frac>.4?'M161 189q19 16 38 0':'M164 190q16 10 32 0');
+  set('cheekL','opacity',.35+frac*.5);set('cheekR','opacity',.35+frac*.5)}
+function goals(got,max){
+  var pct=max?got/max:0,claimed=store.get('claim'+today,{});$('gfill').style.width=pct*100+'%';
+  $('gdots').innerHTML=[25,50,75,100].map(function(g){var ok=pct*100>=g-.5,has=ok&&claimed[g];return '<div>'+(g==100?'اليوم كله':g+'٪')+'<button data-g="'+g+'" class="'+(has?'got':ok?'ready':'')+'">'+(has?'⭐ خدتها':'⭐ استلم')+'</button></div>'}).join('');
+  $('stars-total').textContent='نجومك: '+store.get('starsn',0)+' ⭐';
+}
+var says=['أنا تنينك الطيب 🐲','كل لقمة بتفرق!','أنا جعان… يلا ناكل 😋','شاطر يا بطل 💪','60 كجم، إحنا جايين!','اشرب بعد الأكل بنص ساعة 😉','نام بدري النهارده 🌙'],si=0;
+function hero(list,p,done,next){
+  var max=0,got=0,n=0;list.forEach(function(m){max+=cal(m[0],p);if(done[m[0]]){got+=cal(m[0],p);n++}});
+  sky();mascot(got/max);goals(got,max);$('signt').textContent=next?next[0]:'✓';var sc=$('scene'),h=new Date().getHours();if(sc.classList)sc.classList.toggle('night',h<5||h>=19);$('cal').textContent=got;$('calmax').textContent='من '+max+' سعر';
+  $('prog').textContent=n==list.length?'يوم كامل! أنت بطل 🎉':n==0?'يلا نبدأ أول وجبة 💪':n<list.length/2?'بداية حلوة، كمّل':'قرّبت تقفل اليوم 🔥';
+  var days=0,d=new Date();if(n<4)d.setDate(d.getDate()-1);
+  while(days<400){var x=store.get('d'+iso(d),{});if(Object.keys(x).filter(function(k){return x[k]}).length<4)break;days++;d.setDate(d.getDate()-1)}
+  $('streak').textContent='🔥 '+days+' يوم ورا بعض';
+  var left='';if(next){var h=next[0].split(':'),t=new Date();t.setHours(+h[0],+h[1],0,0);var min=Math.max(0,Math.round((t-new Date())/60000));left='⏰ الوجبة الجاية بعد '+(min>59?Math.floor(min/60)+' س ':'')+(min%60)+' د'}
+  $('count').textContent=left||'✅ '+n+' من '+list.length;
+  journey();
+}
+function journey(){
+  var log=store.get('log',[]),a=log.length?log[0].kg:50,now=log.length?log[log.length-1].kg:50;
+  var pc=a>=60?1:Math.max(0,Math.min(1,(now-a)/(60-a)));
+  var t=$('trail');if(t&&t.getTotalLength){var L=t.getTotalLength(),q=t.getPointAtLength(L*pc);set('runner','x',q.x);set('runner','y',q.y-8);
+    $('stops').innerHTML=[0,.2,.4,.6,.8,1].map(function(k){var o=t.getPointAtLength(L*k),kg=Math.round((a+(60-a)*k)*10)/10,ok=pc>=k;
+      return '<circle cx="'+o.x+'" cy="'+o.y+'" r="8" fill="'+(ok?'#2f9e44':'var(--card)')+'" stroke="var(--acc)" stroke-width="3"/><text x="'+o.x+'" y="'+(o.y+22)+'" font-size="10" text-anchor="middle" fill="var(--ink)">'+(k==1?'🏆 ':'')+kg+'</text>'}).join('')}
+  $('left').textContent=now>=60?'وصلت للهدف! 🏆':'وزنك '+now+' كجم، فاضل '+(60-now).toFixed(1)+' كجم';
+}
+function party(){var e=['🎉','⭐','🍌','💪','🧡'];for(var i=0;i<28;i++){var c=document.createElement('span');c.className='confetti';c.textContent=e[i%5];c.style.left=Math.random()*95+'vw';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(function(x){x.remove()},3200,c)}}
+function render(){
+  var ph=phase(),p=ph.p;
+  $('head').textContent='أسبوع '+ph.w+' • مرحلة '+p+' • حوالي '+kcal[p]+' سعر'+(fastOn()?' + 450 (وضع أسرع)':'')+' • الهدف 60 كجم';
+  var done=store.get('d'+today,{}),list=meals(p),n=0,next=null;
+  var now=new Date().toTimeString().slice(0,5);
+  $('meals').innerHTML=list.map(function(m){var c=!!done[m[0]];if(c)n++;else if(!next&&m[0]>=now)next=m;
+    return '<label class="card row '+(c?'done':'')+'">'+mealArt(m[0])+'<input type="checkbox" data-m="'+m[0]+'" '+(c?'checked':'')+'><span class="txt"><span class="time">'+m[0]+'</span> '+m[1]+'<br>'+m[2]+'</span></label>'}).join('');
+  hero(list,p,done,next);
+  $('next').innerHTML=next?'<b>الجاية: '+next[0]+'</b><br>'+next[2]:'مفيش وجبات جاية النهارده. لو فاتك حاجة خدها دلوقتي.';
+  renderShop();
+}
+var priceDate='2026-12-18';
+/* suggested brand and pack; "تقديري" marks a price with no published source */
+var brands={'بيض':'بيض طبق من المحل (أي مصدر)','زبادي':'جهينة طبيعي 105 جم (12 علبة ≈ 83 ج)','حلاوة طحينية':'الرشيدي الميزان 510 جم ≈ 100 ج','بلح':'بلح سيوي سايب · تقديري','شيكولاتة':'كادبوري ديري ميلك أو كورونا · تقديري','زبدة فول سوداني':'امتنان 300 جم ≈ 119 ج','طحينة':'الرشيدي الميزان 450 جم ≈ 110 ج','عيش للساندوتشات':'عيش بلدي أو فينو · تقديري','جبنة':'دومتي بلس فيتا 500 جم ≈ 54 ج','لبن':'جهينة كامل الدسم 1 لتر ≈ 57 ج'};
+function renderShop(){
+  $('pdate').textContent='آخر تحديث للأسعار: '+priceDate;
+  var p=phase().p,prices=store.get('prices',{}),skip=store.get('skip',{});
+  $('list').innerHTML='<tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th></tr>'+items.filter(function(it){return qty(it,p)>0}).map(function(it){
+    var q=qty(it,p),pr=prices[it[0]]!=null?prices[it[0]]:it[2];
+    return '<tr><td><label><input type="checkbox" data-g="'+it[0]+'" '+(skip[it[0]]?'':'checked')+'> '+it[0]+'</label><div class="mut">'+brands[it[0]]+'</div></td><td>'+q+' × '+it[1]+'</td><td><input type="number" min="0" data-p="'+it[0]+'" value="'+pr+'" style="width:70px"></td></tr>'}).join('');
+  total();
+}
+function total(){
+  var prices=store.get('prices',{}),skip=store.get('skip',{}),p=phase().p,all=0,t=0;
+  items.forEach(function(it){var v=qty(it,p)*(prices[it[0]]!=null?prices[it[0]]:it[2]);all+=v;if(!skip[it[0]])t+=v});
+  $('total').innerHTML='<b>هتدفع حوالي '+Math.round(t)+' جنيه في الأسبوع</b><br>'+Math.round(t/7)+' في اليوم • '+Math.round(t*30/7)+' في الشهر'+(t<all?'<br>القايمة كاملة: '+Math.round(all)+' جنيه':'')+'<div class="mut">شيل العلامة من أي صنف مش هتشتريه. الحساب على الكمية المستهلكة، والعبوة الكاملة ممكن تدفع فيها أكتر أول مرة. ده غير أكلك الأساسي.</div>';
+}
+
+$('alt').innerHTML=['مش قادر تاكل ساندوتش الحلاوة: كوباية لبن بالكاكاو ومعلقة زبدة فول سوداني.','زهقت من الشيكولاتة: رز بلبن أو سوداني وزبيب.','مفيش بيض: علبة تونة صغيرة أو 2 مثلث جبنة.','زهقت من الزبادي: مهلبية أو رز بلبن.','في الشغل: سوداني وبلح في الدرج.'].map(function(x){return '• '+x}).join('<br>');
+var quick=['6 بلحات + معلقة زبدة فول سوداني','ساندوتش حلاوة','علبة زبادي + معلقة عسل','كوباية لبن بالكاكاو','قبضة سوداني وزبيب','ساندوتش جبنة','علبة رز بلبن'],qi=-1;
+$('sug').onclick=function(){qi=(qi+1)%quick.length;$('sugout').hidden=false;$('sugout').textContent='🎲 '+quick[qi];$('sugout').animate&&$('sugout').animate([{transform:'rotate(-6deg) scale(.8)'},{transform:'none'}],350)};
+$('scene').onclick=function(){var h=$('hero');h.classList.remove('bob','jump');void h.getBoundingClientRect();h.classList.add('jump');$('prog').textContent=says[si++%says.length];setTimeout(function(){h.classList.remove('jump');h.classList.add('bob')},750)};
+$('gdots').onclick=function(e){var t=e.target;if(t.className!='ready')return;var c=store.get('claim'+today,{});c[t.dataset.g]=1;store.set('claim'+today,c);store.set('starsn',store.get('starsn',0)+1);render();party()};
+setInterval(function(){if(!document.hidden)render()},60000);
+
+function renderTrack(){
+  var log=store.get('log',[]);
+  $('log').innerHTML=log.length?'<tr><th>التاريخ</th><th>الوزن</th></tr>'+log.slice().reverse().map(function(e){return '<tr><td>'+e.d+'</td><td>'+e.kg+' كجم</td></tr>'}).join(''):'';
+  var a='سجّل أول وزن عشان نبدأ المتابعة.';
+  if(log.length==1)a='بداية كويسة. سجّل تاني بعد أسبوع.';
+  if(log.length>1){
+    var last=log[log.length-1],ref=null;
+    for(var i=log.length-2;i>=0;i--){if((new Date(last.d)-new Date(log[i].d))/864e5>=13){ref=log[i];break}}
+    if(!ref)a='محتاجين أسبوعين من القياس عشان نحكم على السرعة.';
+    else{var r=(last.kg-ref.kg)/((new Date(last.d)-new Date(ref.d))/6048e5);
+      a='معدلك '+r.toFixed(2)+' كجم في الأسبوع. '+(r<0?'وزنك بينزل، لازم تكشف.':r<(fastOn()?0.5:0.25)?'أبطأ من المطلوب: ضيف كوباية لبن و4 بلحات يومياً، ولو استمر راجع الدكتور.':r<=(fastOn()?0.75:0.6)?'ممتاز، كمّل زي ما انت.':'أسرع من المطلوب: ما تزودش، وتابع مع الدكتور.')}
+  }
+  $('advice').textContent=a;journey();
+  var s='';
+  if(log.length){var v=log.map(function(e){return e.kg}).concat(60),lo=Math.min.apply(0,v)-1,hi=Math.max.apply(0,v)+1;
+    var y=function(k){return 140-(k-lo)/(hi-lo)*130};
+    var pts=log.map(function(e,i){return (log.length==1?150:10+i*280/(log.length-1))+','+y(e.kg)});
+    s='<line x1="0" x2="300" y1="'+y(60)+'" y2="'+y(60)+'" stroke="var(--mut)" stroke-dasharray="4"/><text x="4" y="'+(y(60)-4)+'" fill="var(--mut)" font-size="10">60</text><polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--acc)" stroke-width="3"/>'+pts.map(function(q){var c=q.split(',');return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="4" fill="var(--acc)"/>'}).join('')}
+  $('chart').innerHTML=s;
+}
+$('save').onclick=function(){var k=parseFloat($('kg').value);if(!(k>=30&&k<=150))return;
+  var log=store.get('log',[]).filter(function(e){return e.d!=today});log.push({d:today,kg:k});log.sort(function(a,b){return a.d<b.d?-1:1});store.set('log',log);$('kg').value='';renderTrack()};
+
+$('meals').onchange=function(e){var d=store.get('d'+today,{});d[e.target.dataset.m]=e.target.checked;store.set('d'+today,d);render();if(e.target.checked){if(navigator.vibrate)navigator.vibrate(30);if(meals(phase().p).every(function(m){return d[m[0]]}))party()}};
+$('list').onchange=function(e){var t=e.target;
+  if(t.dataset.g){var g=store.get('skip',{});g[t.dataset.g]=!t.checked;store.set('skip',g);total()}
+  else{var pr=store.get('prices',{});pr[t.dataset.p]=Math.max(0,parseFloat(t.value)||0);store.set('prices',pr);total()}};
+function fastUI(){var ok=phase().p>1;$('fast').disabled=!ok;$('fast').checked=fastOn();$('fastnote').textContent=ok?'بتفعيله انت بتأكد إن الدكتور شاف التحاليل وقال تمام.':'بيتفتح من أسبوع 3، وبعد ما الدكتور يشوف التحاليل.'}
+$('fast').onchange=function(){var on=this.checked;store.set('fast',on);fastUI();render();renderTrack()};
+fastUI();
+$('start').value=start;
+$('start').onchange=function(){if(this.value){start=this.value;store.set('start',start);fastUI();render()}};
+document.querySelector('nav').onclick=function(e){var t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==t)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t==t)});scrollTo(0,0)};
+$('ics').onclick=function(){var btn=this,t=meals(phase().p).map(function(m){return m[0]+' '+m[1]+': '+m[2]}).join('\n');
+  Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){btn.textContent='اتنسخت'},function(){btn.textContent='النسخ مش متاح، اكتب المواعيد من فوق'})};
+render();renderTrack();
+
+async function cloud(){
+  if(!window.claude||!claude.use){$('sync').textContent='بياناتك محفوظة على الجهاز ده بس.';store.set('start',start);return}
+  var db=await claude.use('db'),user=await claude.use('user');
+  if(!db||!user){$('sync').textContent='بياناتك محفوظة على الجهاز ده بس.';return}
+  db.doc('config/prices').onSnapshot(function(snap){if(!snap.exists)return;var d=snap.data();
+    items.forEach(function(it){var x=d.p&&d.p[it[0]];if(typeof x=='number'&&x>0)it[2]=x});
+    priceDate=String(d.date||priceDate);renderShop()},function(){});
+  var col=db.collection('data/users/'+(await user.id())+'/store');
+  var snap=await col.get();
+  snap.docs.forEach(function(d){if(!dirty[d.id])store.cache(d.id,d.data().v)});
+  mine=col;
+  Object.keys(dirty).forEach(function(k){push(k,store.get(k))});
+  var st=store.get('start',null);if(st){start=st}else store.set('start',start);
+  $('start').value=start;fastUI();render();renderTrack();
+  $('sync').textContent='بياناتك محفوظة في حسابك وخاصة بيك.';
+}
+cloud().catch(function(){$('sync').textContent='تعذر الاتصال، البيانات محفوظة على الموبايل.'});
+</script>
+</body>
+</html>
